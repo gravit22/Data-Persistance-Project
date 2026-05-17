@@ -11,6 +11,7 @@ public class MainManager : MonoBehaviour
     public Rigidbody Ball;
 
     public Text ScoreText;
+    public Text bestScoreText;
     public GameObject GameOverText;
     
     private bool m_Started = false;
@@ -36,6 +37,8 @@ public class MainManager : MonoBehaviour
                 brick.onDestroyed.AddListener(AddPoint);
             }
         }
+        
+        UpdateBestPlayerText();
     }
 
     private void Update()
@@ -45,7 +48,7 @@ public class MainManager : MonoBehaviour
             if (Input.GetKeyDown(KeyCode.Space))
             {
                 m_Started = true;
-                float randomDirection = Random.Range(-1.0f, 1.0f);
+                float randomDirection = GenerateRandomDirection();
                 Vector3 forceDir = new Vector3(randomDirection, 1, 0);
                 forceDir.Normalize();
 
@@ -72,5 +75,30 @@ public class MainManager : MonoBehaviour
     {
         m_GameOver = true;
         GameOverText.SetActive(true);
+        
+        Score.Instance.UpdateBestPlayer(m_Points);
+        UpdateBestPlayerText();
+    }
+
+    private float GenerateRandomDirection()
+    {
+        // make sure the ball should not go straight up
+        var output = Random.Range(-1.0f, 1.0f);
+        if (output is > -0.1f and < 0.1f)
+        {
+            output += Random.Range(-0.3f, 0.3f);
+        }
+        
+        return output;
+    }
+
+    private void UpdateBestPlayerText()
+    {
+        if (Score.Instance.bestPlayerScore > 0)
+        {
+            bestScoreText.gameObject.SetActive(true);
+        }
+        
+        bestScoreText.text = $"Best Score : {Score.Instance.bestPlayerName} : {Score.Instance.bestPlayerScore}";
     }
 }
